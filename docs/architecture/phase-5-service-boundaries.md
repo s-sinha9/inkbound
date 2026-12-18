@@ -13,7 +13,7 @@ Evolve InkBound from the existing Spring Boot monolith into independently runnab
 | Customer Service | Customer profile and identity/authentication |
 | Order Service | Cart, order lifecycle, and order-time order items |
 | Payment Service | Payment attempts, payment records, and payment outcomes |
-| Notification Service | Notification delivery and delivery status |
+| Notification Service | Notification delivery and delivery cartStatus |
 
 ## Architecture rules
 
