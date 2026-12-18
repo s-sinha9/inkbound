@@ -5,6 +5,8 @@ import com.inkbound.order.dto.CheckoutItemResponse;
 import com.inkbound.order.dto.CheckoutSummaryResponse;
 import com.inkbound.order.dto.OrderItemResponse;
 import com.inkbound.order.dto.OrderResponse;
+import com.inkbound.order.exception.InvalidOrderStateException;
+import com.inkbound.order.exception.OrderNotFoundException;
 import com.inkbound.order.model.Order;
 import com.inkbound.order.model.OrderItem;
 import com.inkbound.order.model.OrderStatus;
@@ -14,10 +16,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -110,7 +110,7 @@ public class OrderService {
     @Transactional(readOnly = true)
     public OrderResponse getOrderById(UUID customerId, UUID orderId){
         Order order = orderRepository.findByIdAndCustomerId(orderId,customerId)
-                .orElseThrow(()-> new RuntimeException("No order found with this id for customer"));
+                .orElseThrow(() -> new OrderNotFoundException(orderId));
 
             return createOrderResponse(order);
 
@@ -126,12 +126,10 @@ public class OrderService {
     @Transactional
     public OrderResponse cancelOrder(UUID orderId, UUID customerId) {
         Order order = orderRepository.findByIdAndCustomerId(orderId,customerId)
-                .orElseThrow(()-> new RuntimeException("Order with this id not found for customer"));
+                .orElseThrow(() -> new OrderNotFoundException(orderId));
 
         if (order.getStatus() != OrderStatus.PAYMENT_PENDING) {
-            throw new IllegalArgumentException(
-                    "Cannot cancel order with status " + order.getStatus()
-            );
+            throw new InvalidOrderStateException(order.getStatus());
         }
 
         order.setStatus(OrderStatus.CANCELLED);
